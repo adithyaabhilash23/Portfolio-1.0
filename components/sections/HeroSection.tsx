@@ -128,9 +128,10 @@ export function HeroSection() {
               <div className="absolute inset-2 overflow-hidden rounded-[1.5rem] bg-muted/20">
                 {/* Placeholder Image */}
                 <Image
-                  src="https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?q=80&w=1000&auto=format&fit=crop"
+                  src="/profile.jpg"
                   alt="Adithya Abhilash"
                   fill
+                  priority
                   sizes="(max-width: 768px) 100vw, 384px"
                   className="object-cover opacity-80 mix-blend-luminosity hover:mix-blend-normal transition-all duration-500 grayscale hover:grayscale-0"
                 />

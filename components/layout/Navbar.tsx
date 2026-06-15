@@ -17,13 +17,42 @@ const navItems = [
 export function Navbar() {
   const [isScrolled, setIsScrolled] = useState(false);
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
+  const [activeSection, setActiveSection] = useState("home");
 
   useEffect(() => {
     const handleScroll = () => {
       setIsScrolled(window.scrollY > 20);
     };
     window.addEventListener("scroll", handleScroll);
-    return () => window.removeEventListener("scroll", handleScroll);
+
+    const observers = new Map();
+    const observerCallback: IntersectionObserverCallback = (entries) => {
+      entries.forEach((entry) => {
+        if (entry.isIntersecting) {
+          setActiveSection(entry.target.id);
+        }
+      });
+    };
+
+    const observerOptions = {
+      rootMargin: "-40% 0px -40% 0px", // Trigger when section is in the middle of the viewport
+      threshold: 0,
+    };
+
+    const observer = new IntersectionObserver(observerCallback, observerOptions);
+
+    navItems.forEach((item) => {
+      const element = document.getElementById(item.href.substring(1));
+      if (element) {
+        observer.observe(element);
+        observers.set(item.href, element);
+      }
+    });
+
+    return () => {
+      window.removeEventListener("scroll", handleScroll);
+      observer.disconnect();
+    };
   }, []);
 
   return (
@@ -35,8 +64,8 @@ export function Navbar() {
         className={cn(
           "fixed left-1/2 top-6 z-50 flex w-[90%] max-w-5xl -translate-x-1/2 items-center justify-between rounded-full border border-white/5 px-4 py-3 transition-all duration-500 sm:px-6",
           isScrolled
-            ? "bg-card/60 backdrop-blur-xl shadow-[0_8px_32px_0_rgba(0,0,0,0.3)]"
-            : "bg-transparent"
+            ? "bg-[#111827]/95 backdrop-blur-xl shadow-[0_8px_32px_0_rgba(0,0,0,0.3)]"
+            : "bg-[#111827]/75 backdrop-blur-xl"
         )}
       >
         {/* Logo / Name */}
@@ -48,16 +77,29 @@ export function Navbar() {
 
         {/* Desktop Links */}
         <div className="hidden md:flex items-center space-x-1">
-          {navItems.map((item) => (
-            <a
-              key={item.name}
-              href={item.href}
-              className="relative px-4 py-2 text-sm font-medium text-muted transition-colors hover:text-foreground group"
-            >
-              {item.name}
-              <span className="absolute inset-x-0 -bottom-px h-px bg-gradient-to-r from-accent/0 via-accent/50 to-accent/0 opacity-0 transition-opacity group-hover:opacity-100" />
-            </a>
-          ))}
+          {navItems.map((item) => {
+            const isActive = activeSection === item.href.substring(1);
+            return (
+              <a
+                key={item.name}
+                href={item.href}
+                className={cn(
+                  "relative px-4 py-2 text-sm font-medium transition-colors group",
+                  isActive ? "text-foreground" : "text-muted hover:text-foreground"
+                )}
+              >
+                {isActive && (
+                  <motion.div
+                    layoutId="activeNavIndicator"
+                    className="absolute inset-0 rounded-full bg-white/10"
+                    initial={false}
+                    transition={{ type: "spring", stiffness: 300, damping: 30 }}
+                  />
+                )}
+                <span className="relative z-10">{item.name}</span>
+              </a>
+            );
+          })}
         </div>
 
         {/* Social Icons & Mobile Toggle */}
@@ -101,16 +143,22 @@ export function Navbar() {
             className="fixed inset-x-4 top-24 z-40 rounded-2xl border border-white/5 bg-card/90 p-4 backdrop-blur-xl md:hidden shadow-[0_8px_32px_0_rgba(0,0,0,0.5)]"
           >
             <div className="flex flex-col space-y-2">
-              {navItems.map((item) => (
-                <a
-                  key={item.name}
-                  href={item.href}
-                  onClick={() => setIsMobileMenuOpen(false)}
-                  className="rounded-lg px-4 py-3 text-sm font-medium text-muted transition-all hover:bg-white/5 hover:text-foreground"
-                >
-                  {item.name}
-                </a>
-              ))}
+              {navItems.map((item) => {
+                const isActive = activeSection === item.href.substring(1);
+                return (
+                  <a
+                    key={item.name}
+                    href={item.href}
+                    onClick={() => setIsMobileMenuOpen(false)}
+                    className={cn(
+                      "rounded-lg px-4 py-3 text-sm font-medium transition-all hover:bg-white/5",
+                      isActive ? "bg-white/10 text-foreground" : "text-muted hover:text-foreground"
+                    )}
+                  >
+                    {item.name}
+                  </a>
+                );
+              })}
               <div className="mt-4 flex items-center space-x-4 px-4 pt-4 border-t border-white/5">
                 <a
                   href="https://github.com/adithyaabhilash23"

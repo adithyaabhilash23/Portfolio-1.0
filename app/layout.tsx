@@ -1,6 +1,5 @@
 import type { Metadata } from "next";
 import { Inter, Space_Grotesk } from "next/font/google";
-import { LenisProvider } from "@/components/layout";
 import "./globals.css";
 
 const inter = Inter({
@@ -13,9 +12,13 @@ const spaceGrotesk = Space_Grotesk({
   subsets: ["latin"],
 });
 
+import { ScrollProgress } from "@/components/ui/ScrollProgress";
+import { CursorSpotlight } from "@/components/ui/CursorSpotlight";
+
 export const metadata: Metadata = {
-  title: "Premium Portfolio",
-  description: "A premium portfolio website",
+  title: "Adithya Abhilash | Software Developer",
+  description:
+    "Software Developer, AI Enthusiast and Startup Builder building intelligent systems, modern web applications and health-tech products.",
 };
 
 export default function RootLayout({
@@ -29,6 +32,8 @@ export default function RootLayout({
       className={`${inter.variable} ${spaceGrotesk.variable} h-full antialiased dark`}
     >
       <body className="min-h-full flex flex-col">
+        <ScrollProgress />
+        <CursorSpotlight />
         {children}
       </body>
     </html>
